@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gender Inclusion Maturity Assessment | Udaiti</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --primary:#6a2c70;
+    --primary-dark:#4a1f4f;
+    --accent:#f2994a;
+    --bg:#f7f5fa;
+    --card:#ffffff;
+    --text:#2c2c2c;
+    --muted:#6b6b6b;
+    --border:#e2dde6;
+    --sustainable:#2e7d32;
+    --integrated:#558b2f;
+    --programmatic:#f9a825;
+    --intentional:#ef6c00;
+    --aware:#c62828;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    padding:36px 20px;
+    text-align:center;
+  }
+  header h1{margin:0 0 8px;font-size:28px;}
+  header p{margin:0;opacity:.9;font-size:15px;}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:24px;
+    margin-bottom:20px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2{margin-top:0;font-size:18px;color:var(--primary-dark);}
+  label{display:block;font-weight:600;margin-bottom:6px;font-size:14px;}
+  input[type=text], input[type=email]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:14px;
+    margin-bottom:16px;
+  }
+  .progress-bar{
+    position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:10;
+  }
+  .progress-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);width:0%;transition:width .2s;}
+  .progress-text{font-size:12px;color:var(--muted);margin-top:4px;text-align:right;}
+  .q-num{
+    display:inline-block;background:var(--primary);color:#fff;
+    border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;
+    font-size:13px;margin-right:8px;
+  }
+  .q-dim{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);font-weight:700;margin-bottom:4px;}
+  .q-text{font-weight:600;margin-bottom:14px;font-size:15px;}
+  .option{
+    display:flex;align-items:flex-start;gap:10px;
+    border:1px solid var(--border);border-radius:8px;
+    padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .option:hover{border-color:var(--primary);background:#faf8fc;}
+  .option input{margin-top:3px;}
+  .option.selected{border-color:var(--primary);background:#f3ecf5;}
+  .option-text{font-size:14px;}
+  .option-score{font-size:11px;color:var(--muted);font-weight:700;margin-right:2px;}
+  button{
+    background:var(--primary);color:#fff;border:none;border-radius:6px;
+    padding:13px 22px;font-size:15px;font-weight:600;cursor:pointer;width:100%;
+  }
+  button:disabled{background:#b9a6bd;cursor:not-allowed;}
+  button:hover:not(:disabled){background:var(--primary-dark);}
+  .error{color:#c62828;font-size:13px;margin-top:-10px;margin-bottom:14px;display:none;}
+  #reportSection{display:none;}
+  .maturity-badge{
+    display:inline-block;padding:8px 18px;border-radius:20px;color:#fff;font-weight:700;font-size:18px;margin:10px 0;
+  }
+  .dim-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;
+  }
+  .dim-row:last-child{border-bottom:none;}
+  .dim-score{font-weight:700;}
+  .dim-bar-wrap{flex:1;margin:0 12px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .dim-bar-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+  ul.clean{padding-left:18px;margin:8px 0;}
+  ul.clean li{margin-bottom:6px;font-size:14px;}
+  .status-msg{font-size:13px;color:var(--muted);margin-top:10px;text-align:center;}
+  .footer-note{font-size:12px;color:var(--muted);text-align:center;margin-top:30px;}
+  .section-divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+  /* ── Radar chart ── */
+  .chart-wrap{
+    position:relative;width:100%;max-width:460px;margin:16px auto 0;
+  }
+
+  /* ── Maturity Roadmap ── */
+  .roadmap{
+    margin:8px 0 4px;
+    overflow-x:auto;
+    padding-bottom:6px;
+  }
+  .roadmap-inner{
+    display:flex;
+    align-items:flex-start;
+    min-width:560px;
+  }
+  .rm-stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+    padding-top:4px;
+  }
+  /* connector line */
+  .rm-stage:not(:last-child)::after{
+    content:'';
+    position:absolute;
+    top:20px;
+    left:calc(50% + 20px);
+    width:calc(100% - 40px);
+    height:3px;
+    background:var(--border);
+    z-index:0;
+  }
+  .rm-stage.active:not(:last-child)::after,
+  .rm-stage.past:not(:last-child)::after{
+    background:var(--stage-color,var(--border));
+  }
+  .rm-dot{
+    width:40px;height:40px;border-radius:50%;
+    border:3px solid var(--border);
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:800;color:var(--muted);
+    position:relative;z-index:1;
+    transition:all .3s;
+    flex-shrink:0;
+  }
+  .rm-stage.past .rm-dot{
+    background:var(--stage-color);
+    border-color:var(--stage-color);
+    color:#fff;
+  }
+  .rm-stage.active .rm-dot{
+    background:var(--stage-color);
+    border-color:var(--stage-color);
+    color:#fff;
+    width:52px;height:52px;font-size:18px;
+    box-shadow:0 0 0 5px color-mix(in srgb, var(--stage-color) 20%, transparent);
+    margin-top:-6px;
+  }
+  .rm-label{
+    font-size:11px;font-weight:700;text-align:center;margin-top:8px;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.3;
+    max-width:80px;
+  }
+  .rm-stage.active .rm-label{
+    color:var(--stage-color);font-size:12px;
+  }
+  .rm-stage.past .rm-label{
+    color:var(--stage-color);
+  }
+  .rm-you{
+    font-size:10px;font-weight:800;color:var(--stage-color);
+    margin-top:3px;letter-spacing:.06em;
+  }
+  .rm-desc{
+    font-size:10px;color:var(--muted);text-align:center;margin-top:3px;
+    max-width:90px;line-height:1.3;display:none;
+  }
+  .rm-stage.active .rm-desc{display:block;color:var(--stage-color);}
+  .rm-next-tip{
+    font-size:12px;color:var(--muted);margin-top:14px;text-align:center;
+    font-style:italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gender Inclusion Maturity Assessment</h1>
+  <p>A diagnostic tool by Udaiti to benchmark your organisation's gender inclusion maturity</p>
+</header>
+
+<div class="wrap">
+
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 of 10 answered</div>
+  </div>
+
+  <form id="assessmentForm">
+
+    <div class="card">
+      <h2>Organisation Details</h2>
+      <label for="companyName">Company Name *</label>
+      <input type="text" id="companyName" required>
+
+      <label for="contactName">Your Name *</label>
+      <input type="text" id="contactName" required>
+
+      <label for="contactEmail">Your Email (report will be sent here) *</label>
+      <input type="email" id="contactEmail" required>
+
+      <label for="contactRole">Role / Designation</label>
+      <input type="text" id="contactRole">
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="card">
+      <div class="error" id="formError">Please answer all 10 questions and fill in the required organisation details before submitting.</div>
+      <button type="submit" id="submitBtn">Submit Assessment &amp; Get My Report</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+  </form>
+
+  <!-- ═══════════════════════════════════════ REPORT ═══════════════════════════════════ -->
+  <div class="card" id="reportSection">
+    <h2>Your Gender Inclusion Maturity Report</h2>
+
+    <!-- ── Maturity Roadmap ── -->
+    <div style="margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Maturity Roadmap</div>
+    <div class="roadmap">
+      <div class="roadmap-inner" id="roadmapInner"></div>
+    </div>
+    <div class="rm-next-tip" id="rmNextTip"></div>
+
+    <hr class="section-divider">
+
+    <!-- ── Overall level ── -->
+    <div style="font-size:13px;color:var(--muted);">Overall Maturity Level</div>
+    <div id="maturityBadge" class="maturity-badge"></div>
+    <p id="maturityDesc" style="color:var(--muted);font-size:14px;margin-top:6px;"></p>
+
+    <hr class="section-divider">
+
+    <!-- ── Radar chart ── -->
+    <div style="font-size:15px;font-weight:600;color:var(--primary-dark);margin-bottom:4px;">Capability Radar</div>
+    <div class="chart-wrap">
+      <canvas id="radarChart"></canvas>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ── Dimension scores table ── -->
+    <div style="font-size:15px;font-weight:600;color:var(--primary-dark);margin-bottom:12px;">Dimension-wise Scores</div>
+    <div id="dimScores"></div>
+
+    <hr class="section-divider">
+
+    <!-- ── Strengths & priorities ── -->
+    <div style="font-size:15px;font-weight:600;color:var(--primary-dark);">Top Strengths</div>
+    <ul class="clean" id="strengthsList"></ul>
+
+    <div style="font-size:15px;font-weight:600;color:var(--primary-dark);margin-top:18px;">Priority Areas for Progression</div>
+    <ul class="clean" id="prioritiesList"></ul>
+
+    <p class="footer-note" style="margin-top:28px;">A copy of this report has been emailed to you. Udaiti's team has also been notified and will be in touch regarding next steps.</p>
+  </div>
+
+  <p class="footer-note">© Udaiti. This assessment is for diagnostic and benchmarking purposes only.</p>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylEh4ym4lDKRC4Lnl8bNl8dZKpb1Edtfoh5dZyEfCyakzX3jEzdaVCvd4Citg21qa7/exec";
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+const QUESTIONS = [
+  {
+    dim: "Leadership Commitment",
+    short: "Leadership",
+    text: "Which statement best describes leadership's role in advancing gender inclusion?",
+    options: [
+      "Gender inclusion is discussed primarily in relation to legal or compliance requirements.",
+      "Senior leaders have articulated a commitment to improving gender inclusion and representation.",
+      "Leaders actively sponsor gender inclusion initiatives and review progress periodically.",
+      "Gender inclusion objectives are embedded within workforce and business planning discussions.",
+      "Commitment is sustained irrespective of leadership changes and remains central to organisational decision-making."
+    ]
+  },
+  {
+    dim: "Understanding Gender Barriers",
+    short: "Barriers",
+    text: "How does the organisation identify barriers affecting women's participation and advancement?",
+    options: [
+      "Barriers are not systematically assessed.",
+      "Basic workforce data is reviewed to identify gender gaps.",
+      "Structured diagnostics such as surveys, focus groups, interviews, or attrition analyses are conducted.",
+      "Findings from diagnostics routinely inform policy and programme design.",
+      "Continuous listening mechanisms help identify emerging barriers and opportunities."
+    ]
+  },
+  {
+    dim: "Data and Measurement",
+    short: "Data",
+    text: "How is gender-related data used?",
+    options: [
+      "Data is collected mainly for reporting requirements.",
+      "Representation and hiring metrics are tracked.",
+      "Metrics are used to prioritise interventions and evaluate progress.",
+      "Gender metrics are reviewed regularly by leadership and influence decision-making.",
+      "Data is used to continuously improve interventions and anticipate future risks."
+    ]
+  },
+  {
+    dim: "Strategic Prioritisation",
+    short: "Strategy",
+    text: "How clearly is gender inclusion reflected in organisational priorities?",
+    options: [
+      "No formal priorities exist beyond compliance.",
+      "Broad aspirations have been articulated.",
+      "Specific goals exist for selected barriers or talent segments.",
+      "Gender inclusion objectives are embedded into business and workforce strategy.",
+      "Gender considerations routinely inform long-term strategic decisions."
+    ]
+  },
+  {
+    dim: "Programmes and Interventions",
+    short: "Programmes",
+    text: "Which statement best describes organisational action?",
+    options: [
+      "Efforts are largely ad hoc.",
+      "A few initiatives have been introduced.",
+      "Structured pilots are underway to address identified barriers.",
+      "Successful pilots have been scaled across the organisation.",
+      "Programmes are continuously refined using evidence and feedback."
+    ]
+  },
+  {
+    dim: "Accountability and Governance",
+    short: "Accountability",
+    text: "How is accountability established?",
+    options: [
+      "Responsibility rests primarily with HR.",
+      "Leadership receives periodic updates.",
+      "Specific leaders are accountable for selected initiatives.",
+      "Gender-related outcomes are embedded into governance and performance reviews.",
+      "Accountability mechanisms are institutionalised and endure leadership transitions."
+    ]
+  },
+  {
+    dim: "Integration into Talent Processes",
+    short: "Talent Processes",
+    text: "To what extent is gender inclusion embedded into core talent processes?",
+    options: [
+      "Talent processes are largely gender-neutral and compliance-driven.",
+      "Selected processes have been reviewed through a gender lens.",
+      "Inclusion measures have been incorporated into key talent processes.",
+      "Recruitment, onboarding, advancement and performance processes consistently account for gender-related barriers.",
+      "Processes are periodically reviewed and redesigned based on outcomes."
+    ]
+  },
+  {
+    dim: "Manager and Workforce Capability",
+    short: "Capability",
+    text: "How equipped are managers and employees to support gender inclusion?",
+    options: [
+      "Training is limited to compliance requirements.",
+      "Awareness-building sessions are conducted periodically.",
+      "Managers receive targeted capability-building support.",
+      "Inclusive leadership capability is embedded into management development.",
+      "Inclusion capability is reinforced continuously and reflected in organisational culture."
+    ]
+  },
+  {
+    dim: "Workplace Environment",
+    short: "Workplace",
+    text: "How enabling is the workplace for women?",
+    options: [
+      "Infrastructure and safety measures focus primarily on compliance.",
+      "The organisation has begun assessing barriers relating to safety, facilities and accessibility.",
+      "Targeted interventions address identified barriers.",
+      "Infrastructure, flexibility and workplace practices are designed with inclusion in mind.",
+      "Employee feedback continuously informs workplace improvements."
+    ]
+  },
+  {
+    dim: "Sustainability and Ecosystem Influence",
+    short: "Sustainability",
+    text: "How sustainable are current efforts?",
+    options: [
+      "Progress depends largely on individual champions.",
+      "Commitment exists but systems remain developing.",
+      "Programmes are documented and supported by dedicated resources.",
+      "Systems and processes support continuity independent of individual leaders.",
+      "The organisation contributes to advancing gender inclusion beyond its own workforce and continuously adapts its approach."
+    ]
+  }
+];
+
+/* Ordered from lowest to highest */
+const MATURITY_STAGES = [
+  {
+    name: "Aware",
+    color: "#c62828",
+    desc: "Compliance-driven, informal efforts",
+    next: "Build a baseline: collect gender data, define responsibilities.",
+    fullDesc: "Gender inclusion efforts are largely informal or compliance-driven, with significant room to build foundational systems."
+  },
+  {
+    name: "Intentional",
+    color: "#ef6c00",
+    desc: "Building awareness & early action",
+    next: "Scale pilots: structure programmes and set measurable goals.",
+    fullDesc: "The organisation is building awareness and early initiatives, with systems still developing."
+  },
+  {
+    name: "Programmatic",
+    color: "#f9a825",
+    desc: "Structured programmes underway",
+    next: "Embed inclusion into core business and talent processes.",
+    fullDesc: "Structured programmes are in place and being piloted or scaled, with growing leadership engagement."
+  },
+  {
+    name: "Integrated",
+    color: "#558b2f",
+    desc: "Embedded in core processes",
+    next: "Institutionalise accountability; influence beyond your workforce.",
+    fullDesc: "Gender inclusion is embedded into core business and talent processes, with strong leadership accountability."
+  },
+  {
+    name: "Sustainable",
+    color: "#2e7d32",
+    desc: "Leadership-independent & ecosystem-wide",
+    next: "You are leading the way — share learnings and influence the broader ecosystem.",
+    fullDesc: "Gender inclusion is fully embedded, leadership-independent, and the organisation actively influences the broader ecosystem."
+  }
+];
+
+/* =========================================================
+   RENDER QUESTIONS
+   ========================================================= */
+const container = document.getElementById('questionsContainer');
+QUESTIONS.forEach((q, qi) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="q-dim">${q.dim}</div>
+    <div class="q-text"><span class="q-num">${qi+1}</span>${q.text}</div>
+    <div class="options" id="opts-${qi}"></div>
+  `;
+  container.appendChild(card);
+  const optsDiv = card.querySelector(`#opts-${qi}`);
+  q.options.forEach((optText, oi) => {
+    const score = oi + 1;
+    const label = document.createElement('label');
+    label.className = 'option';
+    label.innerHTML = `
+      <input type="radio" name="q${qi}" value="${score}">
+      <span class="option-text"><span class="option-score">(${score})</span> ${optText}</span>
+    `;
+    optsDiv.appendChild(label);
+  });
+});
+
+/* progress + highlight selected */
+const form = document.getElementById('assessmentForm');
+form.addEventListener('change', (e) => {
+  if (e.target.name && e.target.name.startsWith('q')) {
+    document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(inp => {
+      inp.closest('.option').classList.toggle('selected', inp.checked);
+    });
+  }
+  updateProgress();
+});
+
+function updateProgress(){
+  let answered = 0;
+  QUESTIONS.forEach((_, qi) => {
+    if (form.querySelector(`input[name="q${qi}"]:checked`)) answered++;
+  });
+  document.getElementById('progressFill').style.width = (answered/QUESTIONS.length*100) + '%';
+  document.getElementById('progressText').textContent = `${answered} of ${QUESTIONS.length} answered`;
+}
+
+/* =========================================================
+   SCORING
+   ========================================================= */
+function computeMaturity(scores){
+  const Q = scores;
+  const countAtLeast = (n) => Q.filter(s => s >= n).length;
+  const countEquals  = (n) => Q.filter(s => s === n).length;
+  const minScore = Math.min(...Q);
+
+  if (countEquals(5) >= 8 && Q[0]===5 && Q[5]===5 && Q[9]===5 && minScore >= 4) return "Sustainable";
+  if (countAtLeast(4) >= 7 && Q[0]>=4 && Q[5]>=4 && Q[6]>=4 && minScore >= 3) return "Integrated";
+  if (countAtLeast(3) >= 7 && Q[4]>=3 && countEquals(1) <= 2) return "Programmatic";
+  if (countAtLeast(2) >= 7) return "Intentional";
+  return "Aware";
+}
+
+function buildReport(scores){
+  const maturity = computeMaturity(scores);
+  const dims = QUESTIONS.map((q, i) => ({ dim: q.dim, short: q.short, score: scores[i] }));
+  const strengths  = [...dims].sort((a,b) => b.score - a.score).slice(0,3);
+  const priorities = [...dims].sort((a,b) => a.score - b.score).slice(0,3);
+  return { maturity, dims, strengths, priorities };
+}
+
+/* =========================================================
+   RENDER — ROADMAP
+   ========================================================= */
+function renderRoadmap(currentName){
+  const currentIdx = MATURITY_STAGES.findIndex(s => s.name === currentName);
+  const inner = document.getElementById('roadmapInner');
+  inner.innerHTML = '';
+
+  MATURITY_STAGES.forEach((stage, i) => {
+    const isActive = i === currentIdx;
+    const isPast   = i < currentIdx;
+    const el = document.createElement('div');
+    el.className = 'rm-stage' + (isActive ? ' active' : '') + (isPast ? ' past' : '');
+    el.style.setProperty('--stage-color', stage.color);
+
+    el.innerHTML = `
+      <div class="rm-dot">${i + 1}</div>
+      <div class="rm-label">${stage.name}</div>
+      ${isActive ? `<div class="rm-you">▲ YOU ARE HERE</div>` : ''}
+      <div class="rm-desc">${stage.desc}</div>
+    `;
+    inner.appendChild(el);
+  });
+
+  const stage = MATURITY_STAGES[currentIdx];
+  const nextTip = document.getElementById('rmNextTip');
+  if (currentIdx < MATURITY_STAGES.length - 1) {
+    nextTip.innerHTML = `<strong style="color:${stage.color}">Next step →</strong> ${stage.next}`;
+  } else {
+    nextTip.innerHTML = `<strong style="color:${stage.color}">🏆 ${stage.next}</strong>`;
+  }
+}
+
+/* =========================================================
+   RENDER — RADAR CHART
+   ========================================================= */
+let radarInstance = null;
+
+function renderRadar(report){
+  const stageInfo = MATURITY_STAGES.find(s => s.name === report.maturity);
+  const color = stageInfo ? stageInfo.color : '#6a2c70';
+
+  // hex -> rgba helper
+  const toRgba = (hex, a) => {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+  };
+
+  if (radarInstance) { radarInstance.destroy(); }
+
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  radarInstance = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: report.dims.map(d => d.short),
+      datasets: [{
+        label: 'Your Score',
+        data: report.dims.map(d => d.score),
+        backgroundColor: toRgba(color, 0.15),
+        borderColor: color,
+        borderWidth: 2.5,
+        pointBackgroundColor: color,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 5,
+          ticks: {
+            stepSize: 1,
+            font: { size: 10 },
+            color: '#999',
+            backdropColor: 'transparent'
+          },
+          pointLabels: {
+            font: { size: 11, weight: '600' },
+            color: '#4a1f4f'
+          },
+          grid: { color: 'rgba(0,0,0,.07)' },
+          angleLines: { color: 'rgba(0,0,0,.07)' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.raw} / 5`
+          }
+        }
+      }
+    }
+  });
+}
+
+/* =========================================================
+   RENDER — FULL REPORT
+   ========================================================= */
+function renderReport(report){
+  /* roadmap */
+  renderRoadmap(report.maturity);
+
+  /* badge */
+  const stageInfo = MATURITY_STAGES.find(s => s.name === report.maturity);
+  const badge = document.getElementById('maturityBadge');
+  badge.textContent = report.maturity;
+  badge.style.background = stageInfo.color;
+  document.getElementById('maturityDesc').textContent = stageInfo.fullDesc;
+
+  /* radar */
+  renderRadar(report);
+
+  /* dimension table with mini-bar */
+  const dimScoresDiv = document.getElementById('dimScores');
+  dimScoresDiv.innerHTML = '';
+  report.dims.forEach(d => {
+    const pct = (d.score / 5 * 100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = 'dim-row';
+    row.innerHTML = `
+      <span style="min-width:170px;font-size:13px;">${d.dim}</span>
+      <div class="dim-bar-wrap">
+        <div class="dim-bar-fill" style="width:${pct}%;background:${stageInfo.color};"></div>
+      </div>
+      <span class="dim-score" style="min-width:36px;text-align:right;font-size:13px;">${d.score}/5</span>
+    `;
+    dimScoresDiv.appendChild(row);
+  });
+
+  /* strengths + priorities */
+  document.getElementById('strengthsList').innerHTML =
+    report.strengths.map(s => `<li>${s.dim} <strong>(${s.score}/5)</strong></li>`).join('');
+  document.getElementById('prioritiesList').innerHTML =
+    report.priorities.map(p => `<li>${p.dim} <strong>(${p.score}/5)</strong></li>`).join('');
+
+  document.getElementById('reportSection').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('reportSection').scrollIntoView({behavior:'smooth'});
+  }, 100);
+}
+
+/* =========================================================
+   SUBMIT
+   ========================================================= */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl  = document.getElementById('formError');
+  const statusEl = document.getElementById('statusMsg');
+  const submitBtn = document.getElementById('submitBtn');
+
+  const companyName  = document.getElementById('companyName').value.trim();
+  const contactName  = document.getElementById('contactName').value.trim();
+  const contactEmail = document.getElementById('contactEmail').value.trim();
+  const contactRole  = document.getElementById('contactRole').value.trim();
+
+  const scores = [];
+  let allAnswered = true;
+  QUESTIONS.forEach((_, qi) => {
+    const checked = form.querySelector(`input[name="q${qi}"]:checked`);
+    if (!checked){ allAnswered = false; scores.push(null); }
+    else scores.push(parseInt(checked.value, 10));
+  });
+
+  if (!companyName || !contactName || !contactEmail || !allAnswered){
+    errorEl.style.display = 'block';
+    return;
+  }
+  errorEl.style.display = 'none';
+
+  const report = buildReport(scores);
+  renderReport(report);
+
+  submitBtn.disabled = true;
+  statusEl.textContent = 'Sending your report by email…';
+
+  const payload = {
+    companyName, contactName, contactEmail, contactRole,
+    scores,
+    dimensions: QUESTIONS.map(q => q.dim),
+    maturity: report.maturity,
+    strengths:  report.strengths,
+    priorities: report.priorities,
+    submittedAt: new Date().toISOString()
+  };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    statusEl.textContent = 'Report emailed and saved successfully.';
+  } catch (err) {
+    statusEl.textContent = 'Your report is shown below. (Email/save step could not be confirmed — please contact Udaiti if you did not receive it.)';
+  }
+  submitBtn.textContent = 'Submitted';
+});
+</script>
+
+</body>
+</html>
